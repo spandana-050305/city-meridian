@@ -428,8 +428,8 @@ export default function RestaurantPage() {
       {cartOpen && (
         <div className="fixed inset-0 z-40 flex">
           <div className="flex-1 bg-black/40" onClick={() => setCartOpen(false)} />
-          <div className="w-full max-w-sm bg-white flex flex-col shadow-2xl" style={{ height: "100dvh" }}>
-            <div className="flex items-center justify-between px-5 py-4 border-b">
+          <div className="fixed right-0 top-0 bottom-0 w-full max-w-sm bg-white flex flex-col shadow-2xl">
+            <div className="flex items-center justify-between px-5 py-4 border-b shrink-0">
               <h2 className="font-bold text-gray-900">Your Cart</h2>
               <button onClick={() => setCartOpen(false)}><X className="w-5 h-5 text-gray-500" /></button>
             </div>
@@ -450,7 +450,7 @@ export default function RestaurantPage() {
                 </div>
               ))}
             </div>
-            <div className="px-5 py-4 border-t">
+            <div className="px-5 py-4 border-t shrink-0">
               <div className="flex justify-between font-bold text-gray-900 mb-1"><span>Subtotal</span><span>{cur}{cartTotal.toFixed(0)}</span></div>
               {r.enableDelivery && r.shippingCharges > 0 && <p className="text-xs text-gray-400 mb-3">💡 Select Delivery at checkout — {cur}{r.shippingCharges} delivery fee applies</p>}
               <button onClick={() => { setCartOpen(false); setCheckoutOpen(true) }}
