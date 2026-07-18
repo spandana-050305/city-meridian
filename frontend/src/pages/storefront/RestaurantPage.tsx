@@ -428,7 +428,7 @@ export default function RestaurantPage() {
       {cartOpen && (
         <div className="fixed inset-0 z-40 flex">
           <div className="flex-1 bg-black/40" onClick={() => setCartOpen(false)} />
-          <div className="w-full max-w-sm bg-white flex flex-col h-full shadow-2xl">
+          <div className="w-full max-w-sm bg-white flex flex-col shadow-2xl" style={{ height: "100dvh" }}>
             <div className="flex items-center justify-between px-5 py-4 border-b">
               <h2 className="font-bold text-gray-900">Your Cart</h2>
               <button onClick={() => setCartOpen(false)}><X className="w-5 h-5 text-gray-500" /></button>
