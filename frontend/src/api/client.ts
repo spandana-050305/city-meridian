@@ -247,18 +247,16 @@ async function getOrderByRef(reference: string): Promise<any> {
 
 async function getMyOrders(params?: any): Promise<Order[]> {
   const userId = uid()
-  const q = query(collection(db, 'orders'), where('restaurantId','==',userId), limit(params?.limit || 50))
+  const q = query(collection(db, 'orders'), where('restaurantId','==',userId), orderBy('createdAt','desc'), limit(params?.limit || 200))
   const snap = await getDocs(q)
   return snap.docs.map(d => ({ id: d.id, ...d.data(), createdAt: toDate((d.data() as any).createdAt) } as Order))
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
 }
 
 // Real-time orders listener for dashboard
 export function subscribeToOrders(restaurantId: string, callback: (orders: Order[]) => void) {
-  const q = query(collection(db, 'orders'), where('restaurantId','==',restaurantId), limit(50))
+  const q = query(collection(db, 'orders'), where('restaurantId','==',restaurantId), orderBy('createdAt','desc'), limit(200))
   return onSnapshot(q, snap => {
     const orders = snap.docs.map(d => ({ id: d.id, ...d.data(), createdAt: toDate((d.data() as any).createdAt) } as Order))
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
     callback(orders)
   })
 }
