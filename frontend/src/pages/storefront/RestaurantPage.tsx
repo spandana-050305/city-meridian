@@ -28,7 +28,31 @@ export default function RestaurantPage() {
     }).catch(() => toast.error('Restaurant not found')).finally(() => setLoading(false))
   }, [slug])
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-gray-400">Loading menu...</div>
+  if (loading) return (
+    <div className="min-h-screen bg-[#FBF7F2] flex">
+      {/* Category sidebar skeleton */}
+      <div className="w-[72px] md:w-36 shrink-0 bg-white border-r border-[#EDE0CC] pt-4 flex flex-col gap-3 items-center">
+        {[...Array(6)].map((_, i) => (
+          <div key={i} className="w-12 md:w-24 h-8 rounded-lg bg-[#E8DDD0] animate-pulse" />
+        ))}
+      </div>
+      {/* Menu items skeleton */}
+      <div className="flex-1 p-4 space-y-4">
+        {/* Header skeleton */}
+        <div className="h-8 w-48 bg-[#E8DDD0] rounded-lg animate-pulse mb-6" />
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="flex gap-3 bg-white rounded-xl p-3 shadow-sm">
+            <div className="flex-1 space-y-2">
+              <div className="h-4 w-3/4 bg-[#E8DDD0] rounded animate-pulse" />
+              <div className="h-3 w-1/2 bg-[#E8DDD0] rounded animate-pulse" />
+              <div className="h-3 w-1/4 bg-[#E8DDD0] rounded animate-pulse" />
+            </div>
+            <div className="w-20 h-20 rounded-xl bg-[#E8DDD0] animate-pulse shrink-0" />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
   if (!data)   return <div className="min-h-screen flex items-center justify-center text-gray-400">Restaurant not found</div>
 
   const { restaurant: r, categories, menuItems } = data
