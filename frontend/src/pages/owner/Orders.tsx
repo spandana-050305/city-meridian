@@ -61,7 +61,7 @@ export default function OwnerOrders() {
             <p className="text-xs text-[#B0A09A] text-center py-3">Click any row to view order details</p>
           </div>
         )}
-      {selected && <OrderDetailModal order={selected} onClose={() => setSelected(null)} />}
+      {selected && <OrderDetailModal order={selected} onClose={() => setSelected(null)} restaurant={restaurant} />}
     </div>
   )
 }

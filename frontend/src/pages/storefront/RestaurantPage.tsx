@@ -16,6 +16,7 @@ export default function RestaurantPage() {
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [checkoutForm, setCheckoutForm] = useState({ name: '', phone: '', address: '', table: '', orderType: '' })
   const [placing, setPlacing]     = useState(false)
+  const [dishModal, setDishModal] = useState<MenuItem | null>(null)
 
   useEffect(() => {
     if (!slug) return
@@ -274,7 +275,7 @@ export default function RestaurantPage() {
         <div className="flex-1 min-w-0 pb-56">
           {filteredItems.length === 0 && <p className="text-center text-gray-400 py-12">No items in this category</p>}
           {filteredItems.map(item => (
-            <ItemCard key={item.id} item={item} r={r} cur={cur} onAdd={addToCart} cart={cart} onUpdateQty={(id: string, delta: number) => {
+            <ItemCard key={item.id} item={item} r={r} cur={cur} onAdd={addToCart} cart={cart} onShowDetail={setDishModal} onUpdateQty={(id: string, delta: number) => {
               const idx = cart.findIndex(x => x.itemId === id)
               if (idx >= 0) updateQty(idx, delta)
             }} />
@@ -327,6 +328,88 @@ export default function RestaurantPage() {
 
         <p className="text-xs text-gray-300 mt-8 tracking-widest">© {new Date().getFullYear()} {r.name}</p>
       </div>
+
+      {/* Dish detail modal */}
+      {dishModal && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4" onClick={() => setDishModal(null)}>
+          <div className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl" onClick={e => e.stopPropagation()}>
+            {/* Image */}
+            {dishModal.images[0]
+              ? <img src={dishModal.images[0]} alt={dishModal.name} className="w-full object-cover rounded-t-2xl" style={{ maxHeight: '280px' }} />
+              : <div className="w-full h-40 bg-gray-100 rounded-t-2xl flex items-center justify-center text-5xl">🍽️</div>
+            }
+            <div className="p-5 space-y-3">
+              {/* Veg badge + name */}
+              <div className="flex items-start gap-3">
+                <div className="w-5 h-5 rounded-sm border-2 flex items-center justify-center shrink-0 mt-0.5"
+                  style={{ borderColor: dishModal.isVeg ? '#16a34a' : '#dc2626' }}>
+                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: dishModal.isVeg ? '#16a34a' : '#dc2626' }} />
+                </div>
+                <div className="flex-1">
+                  <h2 className="font-bold text-gray-900 text-xl leading-snug">{dishModal.name}</h2>
+                  {dishModal.isBestseller && <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-semibold mt-1 inline-block">⭐ Bestseller</span>}
+                </div>
+              </div>
+              {/* Price */}
+              <div className="flex items-center gap-3">
+                <span className="text-2xl font-bold text-gray-900">{cur}{dishModal.salePrice > 0 ? dishModal.salePrice : dishModal.price}</span>
+                {dishModal.salePrice > 0 && <span className="text-base text-gray-400 line-through">{cur}{dishModal.price}</span>}
+                {dishModal.salePrice > 0 && <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-semibold">OFFER</span>}
+              </div>
+              {/* Description */}
+              {dishModal.description && (
+                <p className="text-gray-600 text-sm leading-relaxed">{dishModal.description}</p>
+              )}
+              {/* Variants info */}
+              {dishModal.type === 'variant' && dishModal.variants?.length > 0 && (
+                <div className="bg-gray-50 rounded-xl p-3">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Available Sizes</p>
+                  <div className="space-y-1">
+                    {dishModal.variants.map((v: any) => (
+                      <div key={v.id} className="flex justify-between text-sm text-gray-700">
+                        <span>{v.label}</span><span className="font-semibold">{cur}{v.price}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {/* Addons info */}
+              {dishModal.addons?.length > 0 && (
+                <div className="bg-gray-50 rounded-xl p-3">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Add-ons Available</p>
+                  <div className="space-y-1">
+                    {dishModal.addons.map((a: any) => (
+                      <div key={a.id} className="flex justify-between text-sm text-gray-700">
+                        <span>{a.name}</span><span className="font-semibold">+{cur}{a.price}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {/* Buttons */}
+              <div className="flex gap-3 pt-2">
+                <button onClick={() => setDishModal(null)}
+                  className="flex-1 py-3 border border-gray-200 text-gray-600 rounded-xl font-medium text-sm">
+                  Close
+                </button>
+                <button onClick={() => { setDishModal(null) }}
+                  className="flex-1 py-3 text-white font-semibold rounded-xl text-sm"
+                  style={{ backgroundColor: r.itemButtonColor || '#C46A4B' }}
+                  onClickCapture={() => {
+                    const item = dishModal
+                    setDishModal(null)
+                    setTimeout(() => {
+                      const el = document.getElementById('item-' + item.id)
+                      if (el) { const btn = el.querySelector('button'); btn?.click() }
+                    }, 100)
+                  }}>
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Floating cart button */}
       {cartCount > 0 && (
@@ -414,7 +497,7 @@ export default function RestaurantPage() {
 }
 
 // ── Item Card with variant + addon selection ──────────────────────────────────
-function ItemCard({ item, r, cur, onAdd, cart, onUpdateQty }: any) {
+function ItemCard({ item, r, cur, onAdd, cart, onUpdateQty, onShowDetail }: any) {
   const [step, setStep]                   = useState<'closed' | 'variant' | 'addon'>('closed')
   const [selectedVariant, setSelectedVariant] = useState<any>(null)
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([])
@@ -462,7 +545,7 @@ function ItemCard({ item, r, cur, onAdd, cart, onUpdateQty }: any) {
             <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: item.isVeg ? '#16a34a' : '#dc2626' }} />
           </div>
 
-          <h3 className="font-bold text-base text-gray-900 leading-snug">{item.name}</h3>
+          <h3 className="font-bold text-base text-gray-900 leading-snug cursor-pointer hover:text-[#C46A4B] transition-colors" onClick={() => onShowDetail(item)}>{item.name}</h3>
 
           <p className="font-semibold text-gray-900 text-base">{cur}{basePrice}
             {item.salePrice > 0 && <span className="text-xs text-gray-400 line-through ml-2">{cur}{item.price}</span>}
@@ -475,7 +558,7 @@ function ItemCard({ item, r, cur, onAdd, cart, onUpdateQty }: any) {
 
         {/* Right: image + ADD button */}
         <div className="flex flex-col items-center shrink-0" style={{ width: '140px' }}>
-          <div className="relative w-full rounded-xl overflow-hidden bg-gray-100" style={{ aspectRatio: '1/1' }}>
+          <div className="relative w-full rounded-xl overflow-hidden bg-gray-100 cursor-pointer" style={{ aspectRatio: '1/1' }} onClick={() => onShowDetail(item)}>
             {item.images[0]
               ? <img src={item.images[0]} alt={item.name} className="w-full h-full object-cover" />
               : <div className="w-full h-full flex items-center justify-center text-3xl bg-gray-50">🍽️</div>
